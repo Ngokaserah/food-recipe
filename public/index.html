@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My-recipe</title>
+    <style>
+
+        form{
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: center;
+            
+        }
+        form input{
+            padding: 7px;
+            border: 1px solid rgb(42, 122, 42);
+            margin-right: 45px;
+            border-radius: 5px;
+        }
+
+        button{
+
+            border: none;
+            border-radius: 50px;
+            background-color: green;
+            color: white;
+            padding: 10px 20px;
+        }
+
+        h1{
+            font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+            text-align: center;
+            margin: 20px;
+            
+        }
+
+
+        img{width: 200px;}
+
+        @media(max-width: 764px){
+            h1{
+                font-size: 26px;
+                margin: 15px;
+            }
+            img{
+                width: 300px;
+            }
+
+        }
+
+    </style>
+
+</head>
+<body>
+    
+    <h1>Your favorite food is here</h1>
+
+    <form action="" id="mealform">
+        <input id="mealinput" type="text" autocomplete="" value="" placeholder="what's your favourite dish?">
+        <button type="submit">Search</button>
+    </form>
+
+    <div id="answer"></div>
+
+
+
+    <script>
+        const mealForm =document.getElementById('mealform');
+        const mealInput =document.getElementById('mealinput');
+        let ansMeal =document.getElementById('answer');
+
+        mealForm.addEventListener('click', handleClick);
+        async function handleClick(event) {
+            event.preventDefault();
+            
+            try {
+                let mealSub =mealInput.value;
+
+                if (mealSub === '') return;
+
+                const response = await fetch(`/${mealSub}`);
+
+                ansMeal.innerHTML = "Loading..."
+
+                const data = await response.json();
+
+                //console.log(data)
+
+                const ingHTML = data.ingredient.map(item => `
+                <li>${item.ingredient}</li>
+                `).join("");
+
+
+                mealInput.value = '';
+
+                ansMeal.innerHTML = `
+                <img src=${data.image} alt="dish-image"><br>
+                <span><b>Category:</b> ${data.catrgory}</span><br>
+                <span><b>Country:</b> ${data.country}</span>
+                <ul>${ingHTML}</ul>
+                <h4>Instruction</h4>
+                <p>${data.instruction}</p>
+                `;
+                //console.log(data.ingredient);
+
+
+            } catch (error) {
+                console.error(error.message);
+            }
+            
+            
+        }
+    </script>
+    
+</body>
+</html>
